@@ -1268,3 +1268,109 @@ curl -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..." \
      http://localhost:3001/image/my-image \
      -o downloaded_image.jpg
 ```
+
+## 12. 系统架构图
+
+### 12.1 整体架构
+
+```mermaid
+graph TB
+    subgraph "客户端层"
+        A[Web应用]
+        B[移动应用]
+        C[桌面应用]
+        D[后端服务]
+    end
+
+    subgraph "负载均衡层"
+        E[负载均衡器/Nginx]
+    end
+
+    subgraph "应用服务层"
+        F[图片缓存服务器1]
+        G[图片缓存服务器2]
+        H[图片缓存服务器N]
+    end
+
+    subgraph "存储层"
+        I[Redis集群]
+        J[内存缓存]
+    end
+
+    subgraph "监控层"
+        K[Prometheus]
+        L[Grafana]
+        M[日志收集系统]
+    end
+
+    A --> E
+    B --> E
+    C --> E
+    D --> E
+    E --> F
+    E --> G
+    E --> H
+    F --> I
+    F --> J
+    G --> I
+    G --> J
+    H --> I
+    H --> J
+    F --> K
+    G --> K
+    H --> K
+    K --> L
+    F --> M
+    G --> M
+    H --> M
+```
+
+### 12.2 数据流图
+
+```mermaid
+graph LR
+    A[客户端] --> B{认证检查}
+    B --> C[权限验证]
+    C --> D[速率限制]
+    D --> E{请求类型}
+    E --> F[上传图片]
+    E --> G[获取图片]
+    F --> H[存储到缓存]
+    G --> I[从缓存获取]
+    H --> J[返回结果]
+    I --> J
+    J --> A
+```
+
+### 12.3 存储架构
+
+```mermaid
+graph TD
+    A[图片缓存服务器] --> B{部署模式}
+    B --> C[单例模式]
+    B --> D[集群模式]
+    C --> E{存储方式}
+    E --> F[内存存储]
+    E --> G[Redis存储]
+    G --> H[Redis回退机制]
+    D --> I[Redis集群]
+    I --> J[分片存储]
+    J --> K[数据复制]
+```
+
+## 13. 性能优化建议
+
+### 13.1 缓存优化
+1. 合理设置内存限制和淘汰策略
+2. 根据访问频率优化Redis键值分布
+3. 使用合适的TTL策略
+
+### 13.2 网络优化
+1. 使用HTTP/2提升传输效率
+2. 启用Gzip压缩减少传输数据
+3. 配置合适的超时时间
+
+### 13.3 并发处理
+1. 调整工作线程数以匹配CPU核心数
+2. 优化异步处理流程
+3. 使用连接池管理Redis连接
