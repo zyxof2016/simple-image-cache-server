@@ -313,7 +313,7 @@ Content-Type: multipart/form-data
 字段名: image 或 file
 ```
 
-- `app_id`: 应用标识符，用于区分不同应用的图片存储空间
+- `app_id`: 应用标识符，仅用于认证和权限验证，不影响存储
 - `id`: 图片唯一标识符
 - 请求头需要包含有效的API密钥
 
@@ -329,7 +329,6 @@ Content-Type: multipart/form-data
 
 - `id`: 图片唯一标识符
 - 请求头需要包含有效的API密钥
-- 使用认证的应用标识进行存储
 
 #### 自动生成ID的上传接口
 
@@ -343,7 +342,6 @@ Content-Type: multipart/form-data
 
 - 请求头需要包含有效的API密钥
 - 系统会自动生成唯一的图片ID
-- 使用认证的应用标识进行存储
 
 所有上传接口的响应:
 ```json
@@ -362,7 +360,7 @@ GET /image/{app_id}/{id}
 Authorization: Bearer your_api_key
 ```
 
-- `app_id`: 应用标识符
+- `app_id`: 应用标识符，仅用于认证和权限验证，不影响存储
 - `id`: 图片唯一标识符
 - 请求头需要包含有效的API密钥
 
@@ -375,7 +373,8 @@ Authorization: Bearer your_api_key
 
 - `id`: 图片唯一标识符
 - 请求头需要包含有效的API密钥
-- 使用认证的应用标识进行查找
+
+**重要说明**：路径中的应用ID仅用于认证和速率控制，不影响实际的文件存储和检索。同一个ID总是指向同一个文件，无论使用哪个应用路径上传或获取。
 
 ## 认证机制
 

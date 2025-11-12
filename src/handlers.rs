@@ -84,7 +84,7 @@ pub async fn upload_image_with_app_id(
                 })));
             }
             
-            // 存储图片（简化功能：不区分应用，直接使用ID作为存储键）
+            // 存储图片（路径中的应用ID只用于认证和速率控制，存储时只使用图片ID）
             if let Err(e) = state.storage_manager.store_image(id.clone(), file_data).await {
                 eprintln!("存储图片失败: {}", e); // 记录详细错误到日志（仅在服务器端）
                 return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(ErrorResponse { error: "服务器内部错误".to_string() })));
@@ -232,7 +232,7 @@ pub async fn get_image_with_app_id(
         })));
     }
 
-    // 获取图片（简化功能：不区分应用，直接使用ID作为存储键）
+    // 获取图片（路径中的应用ID只用于认证和速率控制，获取时只使用图片ID）
     match state.storage_manager.get_image(&id).await {
         Ok(Some(data)) => {
             // 检查图片是否是某种格式（简单方法：检查文件头）
