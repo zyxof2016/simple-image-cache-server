@@ -1,0 +1,15 @@
+[auth]
+enabled = true
+default_app_id = "default"
+rate_limit = 1000
+jwt_secret = "test-jwt-secret-key-32-chars-minimum"
+
+[[auth.apps]]
+id = "disabled-app"
+api_key = "test-api-key-123"
+name = "Disabled App"
+read_permission = true
+write_permission = true
+auth_enabled = false
+auth_methods = ["api_key"]
+jwt_ttl = 3600

@@ -1,0 +1,23 @@
+[auth]
+enabled = true
+default_app_id = "default"
+rate_limit = 1000
+jwt_secret = "test-jwt-secret-key-32-chars-minimum"
+
+[[auth.apps]]
+id = "api-key-only-app"
+api_key = "test-api-key-123"
+name = "API Key Only App"
+read_permission = true
+write_permission = true
+auth_enabled = true
+auth_methods = ["api_key"]
+
+[[auth.apps]]
+id = "jwt-only-app"
+api_key = "jwt-app-key"
+name = "JWT Only App"
+read_permission = true
+write_permission = true
+auth_enabled = true
+auth_methods = ["jwt"]

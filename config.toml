@@ -1,0 +1,70 @@
+# 服务器配置文件
+
+[server]
+port = 3001
+worker_threads = 8
+
+[cache]
+max_image_size = "100M"    # 100MB maximum image size
+image_ttl = 3600           # 1小时 in seconds
+max_memory = "500M"        # 500MB maximum memory
+eviction_enabled = true    # 是否启用内存淘汰机制，默认开启
+
+[auth]
+enabled = true             # 是否启用认证，默认开启
+default_app_id = "default" # 默认应用ID，用于不带应用标识的请求
+rate_limit = 10000         # 每小时请求限制（压测用）
+jwt_secret = "your-super-secret-jwt-token-with-32-chars-min"  # JWT密钥，建议使用强密码生成器生成
+
+[[auth.apps]]
+id = "default"
+api_key = "API_KEY_DEFAULT"  # 请使用强密码生成器生成安全的API密钥
+name = "默认应用"
+read_permission = true
+write_permission = true
+auth_enabled = true        # 是否为该应用启用认证
+auth_methods = ["api_key", "jwt"]
+jwt_ttl = 3600             # JWT令牌生存时间（秒），默认1小时
+
+[[auth.apps]]
+id = "dms"
+api_key = "API_KEY_DMS"  # 请使用强密码生成器生成安全的API密钥
+name = "物连集控2.0"
+read_permission = true
+write_permission = true
+auth_enabled = false        # 是否为该应用启用认证
+auth_methods = ["api_key", "jwt"]
+jwt_ttl = 7200             # JWT令牌生存时间（秒），2小时
+
+[[auth.apps]]
+id = "readonly-app"
+api_key = "API_KEY_READONLY-APP"  # 请使用强密码生成器生成安全的API密钥
+name = "只读应用"
+read_permission = true
+write_permission = false
+auth_enabled = true        # 是否为该应用启用认证
+auth_methods = ["api_key", "jwt"]
+jwt_ttl = 1800             # JWT令牌生存时间（秒），30分钟
+
+[[auth.apps]]
+id = "limited-app"
+api_key = "API_KEY_LIMITED-APP"  # 请使用强密码生成器生成安全的API密钥
+name = "限流应用"
+read_permission = true
+write_permission = true
+rate_limit = 100  # 每小时100个请求限制
+auth_enabled = true        # 是否为该应用启用认证
+auth_methods = ["api_key", "jwt"]
+jwt_ttl = 900              # JWT令牌生存时间（秒），15分钟
+
+[redis]
+enabled = true
+url = "redis://127.0.0.1:6379/"
+password = "YOUR_REDIS_PASSWORD"  # 请使用环境变量或密钥管理服务
+db = 0
+
+[deployment]
+mode = "cluster"
+storage_mode = "redis"
+redis_fallback_enabled = false
+cluster_nodes = ["redis://:myRedisPassword123@127.0.0.1:7000/", "redis://:myRedisPassword123@127.0.0.1:7001/", "redis://:myRedisPassword123@127.0.0.1:7002/"]

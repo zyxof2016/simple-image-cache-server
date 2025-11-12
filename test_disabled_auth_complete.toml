@@ -1,0 +1,56 @@
+[server]
+port = 3001
+worker_threads = 4
+
+[cache]
+max_image_size = "10M"
+image_ttl = 3600
+max_memory = "100M"
+eviction_enabled = true
+
+[auth]
+enabled = true
+default_app_id = "default"
+rate_limit = 1000
+jwt_secret = "test-jwt-secret-key-32-chars-minimum"
+
+[[auth.apps]]
+id = "disabled-app"
+api_key = "test-api-key-123"
+name = "Disabled App"
+read_permission = true
+write_permission = true
+auth_enabled = false
+auth_methods = ["api_key"]
+jwt_ttl = 3600
+
+[[auth.apps]]
+id = "dms"
+api_key = "dms123456"
+name = "物连集控2.0"
+read_permission = true
+write_permission = true
+auth_enabled = false
+auth_methods = ["api_key", "jwt"]
+jwt_ttl = 7200
+
+[[auth.apps]]
+id = "default"
+api_key = "default123456"
+name = "默认应用"
+read_permission = true
+write_permission = true
+auth_enabled = true
+auth_methods = ["api_key", "jwt"]
+jwt_ttl = 3600
+
+[redis]
+enabled = false
+url = "redis://127.0.0.1/"
+password = ""
+db = 0
+
+[deployment]
+mode = "standalone"
+storage_mode = "memory"
+redis_fallback_enabled = false
