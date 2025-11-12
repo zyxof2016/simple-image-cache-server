@@ -503,7 +503,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
      -F "image=@example.jpg" \
      http://localhost:3001/upload/my-image-id
 
-# 带应用标识的上传（需要认证）
+# 带应用标识的上传（需要认证，但路径中的应用ID仅用于认证和速率控制）
 curl -H "Authorization: Bearer YOUR_API_KEY" \
      -F "image=@example.jpg" \
      http://localhost:3001/upload/my-app/my-image-id
@@ -527,7 +527,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
      http://localhost:3001/image/my-image-id \
      -o retrieved_image.jpg
 
-# 带应用标识的获取（需要认证）
+# 带应用标识的获取（需要认证，但路径中的应用ID仅用于认证和速率控制）
 curl -H "Authorization: Bearer YOUR_API_KEY" \
      http://localhost:3001/image/my-app/my-image-id \
      -o retrieved_image.jpg
@@ -537,6 +537,18 @@ curl -H "Authorization: Bearer YOUR_JWT_TOKEN" \
      http://localhost:3001/image/my-image-id \
      -o retrieved_image.jpg
 ```
+
+## 客户端接入示例
+
+### Java客户端接入
+
+参见示例文件: `examples/java_client_example.md`
+
+### Vue客户端接入
+
+参见示例文件: `examples/vue_client_example.md`
+
+**重要说明**: 路径中的应用ID仅用于认证和速率控制，不影响实际的文件存储和检索。同一个ID总是指向同一个文件，无论使用哪个应用路径上传或获取。
 
 ## 命令行参数
 
@@ -574,6 +586,103 @@ cargo run --bin generate-jwt -- --app-id default
 
 # 使用自定义配置文件
 cargo run --bin generate-jwt -- --app-id default --config /path/to/config.toml
+```
+
+## 接入流程图
+
+### 客户端接入流程
+
+```mermaid
+graph TD
+    A[客户端应用] --> B{认证方式选择}
+    B --> C[API密钥认证]
+    B --> D[JWT令牌认证]
+    C --> E[设置Authorization头]
+    D --> E
+    E --> F{操作类型}
+    F --> G[上传图片]
+    F --> H[获取图片]
+    G --> I[POST /upload/{id}]
+    G --> J[POST /upload/{app_id}/{id}]
+    H --> K[GET /image/{id}]
+    H --> L[GET /image/{app_id}/{id}]
+    I --> M[图片缓存服务器]
+    J --> M
+    K --> M
+    L --> M
+    M --> N{认证验证}
+    N --> O[权限检查]
+    N --> P[速率限制检查]
+    O --> Q[处理请求]
+    P --> Q
+    Q --> R[存储/检索图片]
+    R --> S[返回响应]
+    S --> A
+```
+
+### 服务端处理流程
+
+```mermaid
+graph TD
+    A[接收请求] --> B[认证中间件]
+    B --> C{认证方式}
+    C --> D[API密钥认证]
+    C --> E[JWT令牌认证]
+    D --> F[验证API密钥]
+    E --> G[验证JWT令牌]
+    F --> H[应用权限检查]
+    G --> H
+    H --> I[速率限制检查]
+    I --> J{请求类型}
+    J --> K[上传请求]
+    J --> L[获取请求]
+    K --> M[解析图片数据]
+    L --> N[查找图片]
+    M --> O[存储图片]
+    N --> P[返回图片]
+    O --> Q[返回结果]
+    P --> Q
+    Q --> R[客户端]
+```
+
+## 交互时序图
+
+### 上传图片时序图
+
+```mermaid
+sequenceDiagram
+    participant C as 客户端
+    participant S as 图片缓存服务器
+    participant R as Redis/内存缓存
+
+    C->>S: POST /upload/{id} (带Authorization头)
+    S->>S: 认证中间件处理
+    S->>S: 验证API密钥/JWT令牌
+    S->>S: 检查应用权限
+    S->>S: 检查速率限制
+    S->>S: 解析图片数据
+    S->>R: 存储图片 (key: id, value: 图片数据)
+    R-->>S: 存储结果
+    S->>C: 返回上传结果 {id: "图片ID", message: "上传成功"}
+```
+
+### 获取图片时序图
+
+```mermaid
+sequenceDiagram
+    participant C as 客户端
+    participant S as 图片缓存服务器
+    participant R as Redis/内存缓存
+
+    C->>S: GET /image/{id} (带Authorization头)
+    S->>S: 认证中间件处理
+    S->>S: 验证API密钥/JWT令牌
+    S->>S: 检查应用权限
+    S->>S: 检查速率限制
+    S->>R: 查找图片 (key: id)
+    R-->>S: 返回图片数据/空
+    S->>S: 检查图片是否存在
+    S->>C: 返回图片数据/404错误
 ```
 
 ## Vue调用接口示例
